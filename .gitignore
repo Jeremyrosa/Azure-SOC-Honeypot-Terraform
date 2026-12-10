@@ -1,0 +1,57 @@
+# Terraform downloaded providers and backend metadata
+.terraform/
+
+# Terraform state and backups
+*.tfstate
+*.tfstate.*
+terraform.tfstate.d/
+
+# Saved Terraform plans
+*.tfplan
+*.plan
+tfplan
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# Environment-specific variable files
+*.tfvars
+*.tfvars.json
+
+# Allow example variable files
+!*.example.tfvars
+!*.example.tfvars.json
+
+# Terraform override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform CLI configuration and credentials
+.terraformrc
+terraform.rc
+credentials.tfrc.json
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Private keys and certificates containing private keys
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa
+id_ed25519
+
+# Azure CLI credentials
+.azure/
+
+# Local logs
+*.log
+
+# macOS files
+.DS_Store

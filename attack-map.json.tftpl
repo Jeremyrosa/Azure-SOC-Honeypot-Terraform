@@ -1,0 +1,70 @@
+
+${jsonencode({
+  version = "Notebook/1.0"
+
+  fallbackResourceIds = [
+    workspace_id
+  ]
+
+  items = [
+    {
+      type = 3
+      name = "attack-map"
+
+      content = {
+        version = "KqlItem/1.0"
+        title   = "Windows RDP Attack Map"
+
+        query = <<-KQL
+          let GeoIPDB_FULL = _GetWatchlist("geoip");
+          SecurityEvent
+          | where EventID == 4625
+          | where isnotempty(IpAddress)
+          | evaluate ipv4_lookup(GeoIPDB_FULL, IpAddress, network)
+          | summarize FailureCount = count()
+              by IpAddress, latitude, longitude, cityname, countryname
+          | project FailureCount,
+              AttackerIp = IpAddress,
+              latitude,
+              longitude,
+              city = cityname,
+              country = countryname,
+              friendly_location = strcat(cityname, " (", countryname, ")");
+        KQL
+
+        size          = 3
+        queryType     = 0
+        resourceType  = "microsoft.operationalinsights/workspaces"
+        visualization = "map"
+
+        timeContext = {
+          durationMs = 2592000000
+        }
+
+        mapSettings = {
+          locInfo       = "LatLong"
+          locInfoColumn = "countryname"
+
+          latitude  = "latitude"
+          longitude = "longitude"
+
+          sizeSettings    = "FailureCount"
+          sizeAggregation = "Sum"
+
+          labelSettings     = "friendly_location"
+          legendMetric      = "FailureCount"
+          legendAggregation = "Sum"
+
+          itemColorSettings = {
+            nodeColorField   = "FailureCount"
+            colorAggregation = "Sum"
+            type             = "heatmap"
+            heatmapPalette   = "greenRed"
+          }
+        }
+      }
+    }
+  ]
+
+  styleSettings = {}
+})}
