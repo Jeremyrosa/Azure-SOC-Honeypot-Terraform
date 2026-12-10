@@ -6,13 +6,13 @@ After completing my first Azure SOC honeypot through the Azure Portal, I wanted 
 
 The goal was to take everything I previously configured manually and build a repeatable Infrastructure as Code (IaC) deployment, including Azure networking, virtual machines, Windows configuration, centralized log collection, Microsoft Sentinel and an interactive attack map.
 
-The environment recorded over **22,000 failed authentication events** within a 120-hour query window, which I analyzed using Kusto Query Language (KQL).
+The environment recorded over **22,000 failed authentication events** during the deployment, which I analyzed using Kusto Query Language (KQL).
 
 ### Project Results
 
 - 19 resources automatically provisioned using Terraform.
 - 22,017 recorded failed authentication events.
-- 41 estimated unique source IP addresses in the seven-day statistics query.
+- 41 estimated unique source IP addresses observed during monitoring.
 - Automated Windows configuration and security log collection.
 - Geographic visualization through Microsoft Sentinel.
 
@@ -55,6 +55,7 @@ I separated the Terraform configuration into individual files based on their fun
 | `attack-map.json.tftpl` | Reusable JSON template for the attack map workbook. |
 | `scripts/setup.ps1` | Automates Windows configuration and authentication auditing. |
 | `data/geoip-summarized.csv` | Dataset used for IP geolocation. |
+| `environments/prod.example.tfvars` | Example environment configuration without private values. |
 | `.gitignore` | Excludes sensitive and locally generated files. |
 | `.terraform.lock.hcl` | Locks provider versions for consistent deployments. |
 
@@ -66,18 +67,35 @@ Rather than creating each resource manually through the Azure Portal, I used Ter
 
 I also implemented variables, locals, workspaces and resource dependencies to make deployments more consistent and repeatable.
 
-Before deploying, an Azure subscription, appropriate RBAC permissions, Azure CLI, Terraform and a locally configured `environments/prod.tfvars` file are required.
+#### Environment Configuration
+
+Before deploying, an Azure subscription, appropriate RBAC permissions, Azure CLI and Terraform are required.
+
+Copy the example configuration file if you do not already have a local `prod.tfvars` file:
+
+```bash
+cp environments/prod.example.tfvars environments/prod.tfvars
+```
+
+Update the subscription ID, administrator username and network settings as needed.
+
+The administrator password is entered during deployment, and the actual `prod.tfvars` file is excluded from version control.
+
+#### Terraform Deployment
 
 ```bash
 az login
 terraform init
 terraform workspace select prod
+```
+
+If the prod workspace does not already exist, create it using `terraform workspace new prod`.
+
+```bash
 terraform validate
 terraform plan -var-file="environments/prod.tfvars"
 terraform apply -var-file="environments/prod.tfvars"
 ```
-
-If the prod workspace does not already exist, create it using `terraform workspace new prod`.
 
 ![Terraform Apply](screenshots/TfApply.png)
 
@@ -95,7 +113,7 @@ Terraform provisions the networking and compute resources required for the honey
 
 ![Deployed Azure Resources](screenshots/RgResources.png)
 
-The Windows VM is intentionally exposed to collect authentication activity within a dedicated lab environment.
+The Windows VM is intentionally exposed to incoming internet traffic, including RDP on TCP port 3389, to collect authentication activity within a dedicated lab environment.
 
 ### Phase 3: Automated Configuration and Log Collection
 
@@ -122,7 +140,7 @@ SecurityEvent
     UniqueIPs = dcountif(IpAddress, isnotempty(IpAddress) and IpAddress != "-")
 ```
 
-Over 22,000 failed authentication events were recorded within the selected five-day query window. These events represent recorded authentication failures, not individual attackers.
+Over 22,000 failed authentication events were recorded during monitoring. These events represent recorded authentication failures, not individual attackers.
 
 #### Most Targeted Usernames
 
@@ -130,17 +148,13 @@ Over 22,000 failed authentication events were recorded within the selected five-
 
 Common account names such as Administrator and Admin were repeatedly targeted, showing patterns consistent with automated credential guessing.
 
-#### Top Source Countries
+#### Geographic Source Analysis
 
 ![Top Source Countries](screenshots/TopCountries.png)
 
 The GeoIP dataset was automatically imported into Microsoft Sentinel using the AzAPI provider, allowing source IP addresses to be associated with estimated geographic locations.
 
-During my analysis, I identified overlapping GeoIP records that caused some events to be counted multiple times in the original geographic visualizations shown above.
-
-To address this issue, I investigated aggregating events before geographic enrichment and selecting a single network match per IP address.
-
-This was a valuable lesson in validating security data rather than relying entirely on dashboard statistics.
+This provides additional context when analyzing authentication activity originating from different regions.
 
 ### Phase 5: Microsoft Sentinel Attack Map
 
@@ -150,7 +164,7 @@ The attack map is automatically deployed through Terraform using a reusable JSON
 
 It combines Windows authentication events with the GeoIP watchlist to visualize the estimated geographic distribution of activity targeting the honeypot.
 
-The raw Windows security event count is used as the authoritative total, since overlapping geographic matches can inflate the original visualization counts. IP geolocation is approximate and does not necessarily identify an attacker's physical location.
+Geographic visualizations are approximate and may contain overlapping IP matches. Raw Windows security event counts are used as the authoritative source for reporting total authentication events.
 
 ### Phase 6: Infrastructure Cleanup
 
@@ -162,6 +176,14 @@ terraform destroy -var-file="environments/prod.tfvars"
 
 Terraform state files, private environment configurations and saved plans are excluded from version control through `.gitignore`.
 
+The administrator password is defined as a sensitive Terraform variable and is not intended to be stored in the public repository.
+
+## Security and Cost Considerations
+
+The honeypot is intentionally exposed for security monitoring and educational purposes. Its network security configuration is specific to this lab and is not recommended for production environments.
+
+The infrastructure is designed for temporary deployment to help manage cloud expenses. Costs depend on VM runtime, log ingestion, storage and Microsoft Sentinel usage.
+
 ## What I Learned
 
 This project helped me develop a better understanding of how cloud infrastructure, automation and security monitoring work together.
@@ -171,7 +193,7 @@ This project helped me develop a better understanding of how cloud infrastructur
 - Working with Terraform variables, locals, providers, state and workspaces.
 - Automating Windows configuration using PowerShell.
 - Collecting and analyzing security telemetry using Microsoft Sentinel and KQL.
-- Troubleshooting Azure deployments, API configurations and inaccurate query results.
+- Troubleshooting Azure deployments, API configurations and query results.
 - Managing the full infrastructure lifecycle while considering security and cloud costs.
 
 One of my biggest takeaways was that deploying infrastructure is only part of the process. Understanding how resources communicate, troubleshooting failures and validating that everything works as intended are equally important.
@@ -186,6 +208,7 @@ I plan to build on what I learned in this project by incorporating more advanced
 - OIDC authentication
 - Automated security scanning
 - Ansible configuration management
+- Automated security detection and alerting
 - Hybrid cloud infrastructure
 
 My goal is to continue developing my cloud infrastructure, automation and cloud security engineering skills while learning how these technologies are implemented in enterprise environments.
