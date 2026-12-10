@@ -4,7 +4,9 @@
 
 After completing my first Azure SOC honeypot through the Azure Portal, I wanted to revisit the project and challenge myself by automating the infrastructure using Terraform.
 
-The goal was to take everything I previously configured manually and build a repeatable Infrastructure as Code (IaC) deployment, including Azure networking, virtual machines, Windows configuration, centralized log collection, Microsoft Sentinel and an interactive attack map.
+My main goal with this project was to gain hands-on experience with Terraform and develop a better understanding of Infrastructure as Code (IaC). Rather than simply recreating the honeypot, I wanted to learn how to organize Terraform configurations, manage resource dependencies, automate deployments and troubleshoot infrastructure issues.
+
+I automated the deployment of Azure networking, a Windows virtual machine, guest OS configuration, centralized log collection, Microsoft Sentinel and an interactive attack map.
 
 The environment recorded over **22,000 failed authentication events** during the deployment, which I analyzed using Kusto Query Language (KQL).
 
@@ -186,32 +188,42 @@ The infrastructure is designed for temporary deployment to help manage cloud exp
 
 ## What I Learned
 
-This project helped me develop a better understanding of how cloud infrastructure, automation and security monitoring work together.
+This project gave me the opportunity to apply what I have been learning about Terraform and Azure in a hands-on environment. Although I was already familiar with deploying resources through the Azure Portal, managing the same infrastructure through code introduced new challenges and helped me better understand how everything works together.
 
 - Managing Azure infrastructure through Terraform instead of manual deployments.
 - Understanding resource dependencies and deployment order.
 - Working with Terraform variables, locals, providers, state and workspaces.
+- Organizing Terraform configurations for readability and maintainability.
 - Automating Windows configuration using PowerShell.
 - Collecting and analyzing security telemetry using Microsoft Sentinel and KQL.
-- Troubleshooting Azure deployments, API configurations and query results.
+- Troubleshooting infrastructure deployments, API configurations and query results.
 - Managing the full infrastructure lifecycle while considering security and cloud costs.
 
-One of my biggest takeaways was that deploying infrastructure is only part of the process. Understanding how resources communicate, troubleshooting failures and validating that everything works as intended are equally important.
+One of my biggest takeaways was that writing Terraform code is only one part of infrastructure automation. Understanding the resources being deployed, how they communicate and how to troubleshoot them when something goes wrong is just as important.
+
+This project helped me become more comfortable working with Terraform and gave me a stronger foundation for building more complex infrastructure in the future.
 
 ## Moving Forward
 
-I plan to build on what I learned in this project by incorporating more advanced infrastructure automation and DevSecOps practices into future projects.
+My next project will focus on building a hybrid cloud environment that connects Azure infrastructure with an on-premises Linux server. I want to build on what I learned from this project while gaining more experience with infrastructure automation, networking, security and DevSecOps.
+
+While this project primarily focused on learning Terraform, automating infrastructure and collecting security telemetry, my next project will also incorporate automated security detection, alerting and incident investigation.
+
+Some of the technologies and practices I plan to incorporate include:
 
 - Reusable Terraform modules
 - Remote state management using Azure Storage
 - GitHub Actions CI/CD pipelines
 - OIDC authentication
-- Automated security scanning
 - Ansible configuration management
-- Automated security detection and alerting
-- Hybrid cloud infrastructure
+- Linux server administration
+- Containerized applications
+- Secure hybrid cloud networking
+- Automated infrastructure and application security scanning
+- Centralized security monitoring
+- Automated threat detection and alerting
 
-My goal is to continue developing my cloud infrastructure, automation and cloud security engineering skills while learning how these technologies are implemented in enterprise environments.
+My goal is to gradually build more complex projects that reflect how cloud infrastructure is deployed, secured, monitored and maintained in enterprise environments while continuing to develop my cloud infrastructure and security engineering skills.
 
 ## Previous Implementation
 
